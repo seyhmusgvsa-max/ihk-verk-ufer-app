@@ -1,0 +1,44 @@
+[
+  {
+    "id": "v001",
+    "text": "Ein Kunde fragt nach einer Produktberatung. Was ist der erste Schritt?",
+    "options": [
+      "Direkt das teuerste Produkt empfehlen",
+      "Bedarfsermittlung durch Fragen",
+      "Alle Produktmerkmale aufzählen",
+      "Zum Kauf drängen"
+    ],
+    "correct_answers": [1],
+    "explanation": "Bedarfsermittlung ist der Kern der Verkaufsberatung. Erst verstehen, dann empfehlen.",
+    "tags": ["Verkauf", "Kundenkommunikation"],
+    "difficulty": 2,
+    "type": "singleChoice"
+  },
+  {
+    "id": "v002",
+    "text": "Welche Aussagen zur Kundenbeziehung sind richtig?",
+    "options": [
+      "Stammkunden sind wertvoller als Neukunden",
+      "Kundenbindung senkt Marketingkosten",
+      "Reklamationen schaden immer dem Image",
+      "Persönliche Ansprache stärkt die Bindung"
+    ],
+    "correct_answers": [0, 1, 3],
+    "explanation": "Reklamationen bieten Chancen zur Imageverbesserung, wenn gut gelöst.",
+    "tags": ["Verkauf", "Kundenbindung"],
+    "difficulty": 3,
+    "type": "multiChoice",
+    "trap_tag": "Reklamation negativ bewerten"
+  },
+  {
+    "id": "k001",
+    "text": "Ein Produkt kostet im Einkauf 50 €. Der Handelszuschlag beträgt 60%. Wie hoch ist der Verkaufspreis (netto)?",
+    "options": ["80 €", "110 €", "130 €", "30 €"],
+    "correct_answers": [0],
+    "explanation": "50 € + (50 € × 0,6) = 50 € + 30 € = 80 €",
+    "tags": ["Kalkulation", "Zuschlag"],
+    "difficulty": 2,
+    "type": "singleChoice",
+    "trap_tag": "Prozentrechnung"
+  }
+]

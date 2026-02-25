@@ -1,0 +1,30 @@
+name: ihk_verkaufer_app
+description: IHK Verkäufer Prüfung Hazırlık Uygulaması
+publish_to: 'none'
+version: 1.0.0+1
+
+environment:
+  sdk: '>=3.0.0 <4.0.0'
+
+dependencies:
+  flutter:
+    sdk: flutter
+  
+  # Şu an için sadece core dependencies
+  # İlerleyen aşamalar için:
+  # shared_preferences: ^2.2.2  # Lokal veri saklama
+  # sqflite: ^2.3.0             # SQLite database
+  # google_mobile_ads: ^4.0.0   # AdMob reklam
+  # purchases_flutter: ^6.0.0   # RevenueCat IAP
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^3.0.0
+
+flutter:
+  uses-material-design: true
+  
+  # Assets (soru JSON dosyaları buraya)
+  # assets:
+  #   - assets/questions/
