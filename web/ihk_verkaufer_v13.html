@@ -3,7 +3,9 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'; frame-ancestors 'none';">
+<!-- connect-src allows exactly one origin: the license-activation worker, used once when a purchase code is entered. Everything else stays fully offline.
+     IMPORTANT: this host MUST match LICENSE_CONFIG.activateUrl's origin near the bottom of the <script> below — update both together after deploying backend/ (see backend/SETUP.md). A CSP wildcard like *.workers.dev does NOT work here because a deployed worker's real hostname has two subdomain labels (worker-name.account-subdomain.workers.dev), which CSP's single-label wildcard doesn't match. -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; connect-src https://verkaeufer-trainer-license.YOUR-SUBDOMAIN.workers.dev; base-uri 'none'; form-action 'none'; frame-ancestors 'none';">
 <meta name="referrer" content="no-referrer">
 <meta name="color-scheme" content="light dark">
 <meta name="theme-color" content="#4f46e5">
@@ -293,6 +295,14 @@
   <input class="g-search" id="qSearch" placeholder="🔍 Frage suchen (alle Bereiche)..." oninput="renderSearch()" aria-label="Frage suchen">
   <div id="searchResults" style="display:none;margin-bottom:16px"></div>
   <div id="rankCard"></div>
+  <div id="demoBanner" style="display:none;align-items:center;gap:12px;background:linear-gradient(135deg,#4f46e5,#7c3aed);color:#fff;border-radius:14px;padding:14px 16px;margin-bottom:16px;">
+    <div style="font-size:26px">🔓</div>
+    <div style="flex:1;min-width:0">
+      <div style="font-size:13px;font-weight:800">Demo-Modus</div>
+      <div style="font-size:11.5px;opacity:.9" id="demoBannerText">Verkauf-Bereich gratis. Alles freischalten für 1 Jahr — 20 €.</div>
+    </div>
+    <button class="btn" style="width:auto;padding:10px 14px;background:#fff;color:#4f46e5;font-size:12.5px;white-space:nowrap" onclick="LICENSE.gate()">Freischalten</button>
+  </div>
   <div id="dailyCard"></div>
   <div id="readyCard"></div>
   <button class="btn btn-primary" style="margin-bottom:10px;background:linear-gradient(135deg,#d97706,#f59e0b)" onclick="EXAM2.open()">🎓 Prüfungssimulation (echtes Format)</button>
@@ -1133,6 +1143,11 @@ const CATEGORIES = [
   { id:'pruefung', name:'Abschlussprüfung Simulation', icon:'🎓', color:'#d97706', mode:'exam', topics:PRUEFUNG_TOPICS },
 ];
 
+/* ═══════════ DEMO / VOLLVERSION ═══════════ */
+const DEMO_FREE_CATEGORY_ID='verkauf';
+const DEMO_CALC_LIMIT=15;
+function categoryLocked(cid){return cid!==DEMO_FREE_CATEGORY_ID&&!LICENSE.ok();}
+
 const glossar = [
   {de:'Kernsortiment',def:'Die Hauptwaren eines Geschäfts, die den größten Teil des Umsatzes bringen und den Charakter des Unternehmens prägen. Beispiel: In einem Schuhgeschäft sind Schuhe das Kernsortiment. Ohne das Kernsortiment würde das Geschäft seinen Zweck verlieren.'},
   {de:'Randsortiment',def:'Ergänzungswaren, die das Kernsortiment abrunden und zusätzlichen Umsatz bringen. Beispiel: Schuhpflegemittel und Gürtel in einem Schuhgeschäft. Das Randsortiment allein würde dem Geschäft keinen Charakter geben.'},
@@ -1327,8 +1342,13 @@ function renderHome(){
   document.getElementById('catList').innerHTML=CATEGORIES.map(cat=>{
     const p=catPct(cat);const nq=cat.topics.reduce((a,t)=>a+t.questions.length,0);
     const modeLabel=cat.mode==='keyword'?'Offene Fragen':'Multiple Choice';
-    return `<div class="cat-card" onclick="openCat('${cat.id}')"><div class="cat-head"><div class="cat-icon">${cat.icon}</div><div class="cat-info"><div class="cat-name">${cat.name}</div><div class="cat-meta">${cat.topics.length} Themen · ${nq} Fragen · ${modeLabel}</div></div><div class="cat-pct" style="color:${p>=70?'var(--green)':p>=40?'var(--yellow)':'var(--text2)'}">${p}%</div></div><div class="cat-bar"><div class="cat-bar-fill" style="width:${p}%;background:${cat.color}"></div></div></div>`;
+    const locked=categoryLocked(cat.id);
+    return `<div class="cat-card" onclick="openCat('${cat.id}')"><div class="cat-head"><div class="cat-icon">${cat.icon}</div><div class="cat-info"><div class="cat-name">${cat.name}${locked?' <span style="font-size:11px;font-weight:800;color:var(--coin);vertical-align:middle">🔒 Vollversion</span>':''}</div><div class="cat-meta">${cat.topics.length} Themen · ${nq} Fragen · ${modeLabel}</div></div><div class="cat-pct" style="color:${p>=70?'var(--green)':p>=40?'var(--yellow)':'var(--text2)'}">${p}%</div></div><div class="cat-bar"><div class="cat-bar-fill" style="width:${p}%;background:${cat.color}"></div></div></div>`;
   }).join('');
+  const banner=document.getElementById('demoBanner');
+  if(banner)banner.style.display=LICENSE.ok()?'none':'flex';
+  const bannerText=document.getElementById('demoBannerText');
+  if(bannerText)bannerText.textContent='Verkauf-Bereich + '+DEMO_CALC_LIMIT+' Rechenaufgaben gratis. Alles freischalten für 1 Jahr — 20 €.';
   GAME.renderRank();GAME.renderDaily();GAME.renderBadges();READY.render();
 }
 function showScreen(id){
@@ -1445,6 +1465,7 @@ function renderLernplan(){
 }
 
 function startTopicById(cid,tid){
+  if(categoryLocked(cid)){LICENSE.gate();return;}
   const cat=CATEGORIES.find(c=>c.id===cid);
   const t=cat.topics.find(x=>x.id===tid);
   S.ctx=cat;
@@ -1462,6 +1483,7 @@ function reviewWrongExam(){
 }
 
 function startExamMode(){
+  if(!LICENSE.ok()){LICENSE.gate();return;}
   // 30 gemischte Fragen: ~10 Verkauf, ~10 WW, ~10 WiSo
   let all=[];
   CATEGORIES.filter(c=>c.id!=='pruefung').forEach(cat=>{
@@ -1603,6 +1625,7 @@ function showExamResults(){
   window.scrollTo(0,0);
 }
 function openCat(cid){
+  if(categoryLocked(cid)){LICENSE.gate();return;}
   const cat=CATEGORIES.find(c=>c.id===cid);S.ctx=cat;
   document.getElementById('catTitle').textContent=cat.icon+' '+cat.name;
   document.getElementById('catTestBtn').onclick=()=>startCat(cid);
@@ -1612,6 +1635,7 @@ function openCat(cid){
 }
 function tagQ(q,cat,topic){return {...q,_mode:cat.mode,_cat:cat.name,_catId:cat.id,_topic:topic.name,_topicId:topic.id};}
 function startTopic(cid,tid){
+  if(categoryLocked(cid)){LICENSE.gate();return;}
   const cat=CATEGORIES.find(c=>c.id===cid);const t=cat.topics.find(x=>x.id===tid);
   let qs=t.questions.map(q=>tagQ(q,cat,t));
   if(S.mode==='fav')qs=qs.filter(q=>isFav(q));
@@ -1619,6 +1643,7 @@ function startTopic(cid,tid){
   S.qs=shuffle(qs);beginQuiz();
 }
 function startCat(cid){
+  if(categoryLocked(cid)){LICENSE.gate();return;}
   const cat=CATEGORIES.find(c=>c.id===cid);
   let qs;
   if(S.mode==='weak')qs=getWeakQs(cat);
@@ -1803,10 +1828,11 @@ function renderSearch(){
   SEARCH_RESULTS=searchQuestions(term);
   box.style.display='block';
   if(!SEARCH_RESULTS.length){box.innerHTML='<div class="g-item"><div class="g-def">Keine Treffer.</div></div>';return;}
-  box.innerHTML=SEARCH_RESULTS.map((q,i)=>`<div class="g-item" style="cursor:pointer" onclick="startSearchResult(${i})"><div class="g-de" style="font-size:12px">${escapeHtml(q._cat)} · ${escapeHtml(q._topic)}</div><div class="g-def">${escapeHtml((q.q||q.situation||'').slice(0,140))}</div></div>`).join('');
+  box.innerHTML=SEARCH_RESULTS.map((q,i)=>`<div class="g-item" style="cursor:pointer" onclick="startSearchResult(${i})"><div class="g-de" style="font-size:12px">${escapeHtml(q._cat)} · ${escapeHtml(q._topic)}${categoryLocked(q._catId)?' 🔒':''}</div><div class="g-def">${escapeHtml((q.q||q.situation||'').slice(0,140))}</div></div>`).join('');
 }
 function startSearchResult(i){
   const q=SEARCH_RESULTS[i];if(!q)return;
+  if(categoryLocked(q._catId)){LICENSE.gate();return;}
   S.ctx=null;S.qs=[q];beginQuiz();
 }
 function renderGlossar(f=''){
@@ -1937,9 +1963,15 @@ const CALC={
   filter:'all',cur:null,curType:null,answered:false,
   stat(){try{return{ok:+(localStorage.getItem('v2_calcOk')||0),n:+(localStorage.getItem('v2_calcN')||0)};}catch(e){return{ok:0,n:0};}},
   bump(ok){try{const s=this.stat();localStorage.setItem('v2_calcOk',s.ok+(ok?1:0));localStorage.setItem('v2_calcN',s.n+1);}catch(e){}},
+  freeUsed(){try{return +(localStorage.getItem('v2_calcFreeUsed')||0);}catch(e){return 0;}},
+  bumpFree(){try{localStorage.setItem('v2_calcFreeUsed',this.freeUsed()+1);}catch(e){}},
   next(){
+    if(!LICENSE.ok()&&this.freeUsed()>=DEMO_CALC_LIMIT){this.cur=null;this.paintLocked();return;}
     const pool=this.filter==='all'?this.types:this.types.filter(t=>t.id===this.filter);
     this.curType=pick(pool);this.cur=this.curType.gen();this.answered=false;this.paint();
+  },
+  paintLocked(){
+    document.getElementById('calcBody').innerHTML=`<div class="calc-card" style="text-align:center"><div style="font-size:34px">🔒</div><div style="font-size:15px;font-weight:800;margin:6px 0">Kostenloses Kontingent aufgebraucht</div><div style="font-size:12.5px;color:var(--text2);line-height:1.6;margin-bottom:14px">Du hast deine ${DEMO_CALC_LIMIT} kostenlosen Rechenaufgaben genutzt. Mit der Vollversion gibt es unbegrenzt viele.</div><button class="btn btn-primary" onclick="LICENSE.gate()">🛒 Vollversion freischalten</button></div>`;
   },
   render(){
     this.paintStats();
@@ -1972,7 +2004,7 @@ const CALC={
     const raw=(inp.value||'').trim().replace(/\s/g,'').replace(/\.(?=\d{3}(\D|$))/g,'').replace(',','.').replace(/[^0-9.\-]/g,'');
     if(raw===''||isNaN(+raw)){inp.classList.add('no');setTimeout(function(){inp.classList.remove('no');},600);return;}
     const val=+raw;const ok=Math.abs(val-this.cur.answer)<=0.011;
-    this.answered=true;this.bump(ok);
+    this.answered=true;this.bump(ok);if(!LICENSE.ok())this.bumpFree();
     inp.classList.add(ok?'ok':'no');inp.disabled=true;
     if(ok){S.score+=5;S.streak++;}else{S.streak=0;}
     save();
@@ -2010,68 +2042,67 @@ const READY={
   render(){const el=document.getElementById('readyCard');if(el)el.innerHTML=this.html();}
 };
 
-/* ═══════════ LIZENZ-FREISCHALTUNG ═══════════ */
-/* Hinweis: clientseitiger Schutz — hält ehrliche Nutzer ehrlich, ist aber kein DRM. */
-function sha256hex(ascii){
-  function rrot(v,a){return(v>>>a)|(v<<(32-a));}
-  var mathPow=Math.pow,maxWord=mathPow(2,32),result='',words=[],asciiBitLength=ascii.length*8;
-  var hash=sha256hex.h=sha256hex.h||[],k=sha256hex.k=sha256hex.k||[],primeCounter=k.length,isComposite={};
-  for(var candidate=2;primeCounter<64;candidate++){
-    if(!isComposite[candidate]){
-      for(var i=0;i<313;i+=candidate)isComposite[i]=candidate;
-      hash[primeCounter]=(mathPow(candidate,.5)*maxWord)|0;
-      k[primeCounter++]=(mathPow(candidate,1/3)*maxWord)|0;
-    }
-  }
-  ascii+='\x80';
-  while(ascii.length%64-56)ascii+='\x00';
-  for(i=0;i<ascii.length;i++){
-    var j=ascii.charCodeAt(i);if(j>>8)return'';
-    words[i>>2]|=j<<((3-i)%4)*8;
-  }
-  words[words.length]=(asciiBitLength/maxWord)|0;words[words.length]=asciiBitLength;
-  for(j=0;j<words.length;){
-    var w=words.slice(j,j+=16),oldHash=hash;hash=hash.slice(0,8);
-    for(i=0;i<64;i++){
-      var w15=w[i-15],w2=w[i-2];
-      var a=hash[0],e=hash[4];
-      var temp1=hash[7]+(rrot(e,6)^rrot(e,11)^rrot(e,25))+((e&hash[5])^(~e&hash[6]))+k[i]+(w[i]=(i<16)?w[i]:(w[i-16]+(rrot(w15,7)^rrot(w15,18)^(w15>>>3))+w[i-7]+(rrot(w2,17)^rrot(w2,19)^(w2>>>10)))|0);
-      var temp2=(rrot(a,2)^rrot(a,13)^rrot(a,22))+((a&hash[1])^(a&hash[2])^(hash[1]&hash[2]));
-      hash=[(temp1+temp2)|0].concat(hash);hash[4]=(hash[4]+temp1)|0;
-    }
-    for(i=0;i<8;i++)hash[i]=(hash[i]+oldHash[i])|0;
-  }
-  for(i=0;i<8;i++)for(j=3;j+1;j--){
-    var b=(hash[i]>>(j*8))&255;result+=((b<16)?0:'')+b.toString(16);
-  }
-  return result;
-}
+/* ═══════════ LIZENZ-FREISCHALTUNG (Online-Aktivierung) ═══════════ */
+/* Einmalige Online-Aktivierung: der eingegebene Code wird bei Eingabe einmal
+   gegen den Server geprüft, das Ablaufdatum wird danach lokal gespeichert.
+   Ab dann funktioniert die App wieder komplett offline, bis der Zugang
+   abläuft. Siehe backend/SETUP.md, um activateUrl/buyUrl unten zu setzen. */
+const LICENSE_CONFIG={
+  activateUrl:'https://verkaeufer-trainer-license.YOUR-SUBDOMAIN.workers.dev/activate',
+  buyUrl:'https://buy.stripe.com/YOUR-PAYMENT-LINK'
+};
 const LICENSE={
-  hashes:['2da98e8aec9ebc455262fa471e531a5bdd2e72662ca4c3751abd7e424ee9017a','7f35768fdba438d6f9070ae4eabbaf3cf7d5eee735a664c1f9a42a211f12a3b0','a897b161bc0a72cb7bffd32dadbbc808f0ba4578cada0b7d2604bebea80cca68','ea288ee535d39617c01995acbbc7d713fcc842b332734c2cebfa8432907914d0','25724a5254215c523243a68c3739bf9537670625bc7da8471c8e32d6310a6f6b','56eb9823afabe07a0658f52eec0dfc9e5fdf2c94249da0d36aaec2eb1c334fb9','f8ef4abf4ecf3838f95026ca43d8471bf0924ad7103720e719e9212857b40185','f2fa244447840aba1b39936d78602e7c187bfa0e88401ce91d8c51f4ee6f018c','f88a4395c91debca2d174c950b2ae3411b2d0d07d57010f5c89aa5b11ddbb45b','76e08961b49fc2079a02b354f45ae124769353d2f05c0bdbdf38d68c4dbcba81','efff3e4965e657fc28b3db0408045354d23f54e31a80bc15c532ae7ec1a5c74b','ab55a2cf1cdbaab6a64b677ec78b065dbc853a9b531e1a27e7ca5f274b4902f4','5a329e31399e3f770e120ced6ab7d9849812bfb05f46e2574a5150be0f14ae9e','6ce6e3ef713a7d00e69537fbe43e7bb740705fc2a846623804f2a2807b09c481','0972a441486a46845dfbc7c6b626719f5c4fc59261d4cb399e8570516a3205e6','8cb987288a23421dbc1413338d93a08908ff01882b57d585783fba76033e5701','7f1f6237be3c77f866ee5ad629c2b414899436a3653d8c799d575f9951896da3','2407e54205d52efec1b4db112f22701a20c61b5f553ffedae7eae7b320358ce7','88c2f3bf11da83fc68cc7e6402a8f2eb8979f12ea29b8ab84a3bbefd8217bd19','74f46d85eb974588b7679414c28aeddf05119a0027560b414a511f5dbc893dff','e90b089708b1858973978f48976d1d00bc1065b75fd87d0dc37068fc8a891a09','98cbf675a6aef736aff4f2a662b6fac282882fd94b11fa941b755c8adb3b4c62','cc5804da6b6c44b6cd58b8f1c77d83cb496a953c0515632ece0b0aced0c91028','a099405a3f54644b6e9fb734b132de7b9e2fbf8b164c020bdedf5c851c90381c','db9d4fb0ebec286a5ecc8633820c691caa661582d8d9c88e1a2f3e2b6be34b20'],
-  ok(){try{return localStorage.getItem('v2_lic')==='1';}catch(e){return false;}},
+  ok(){
+    try{
+      if(localStorage.getItem('v2_lic')!=='1')return false;
+      return (+(localStorage.getItem('v2_licExp')||0))>Date.now();
+    }catch(e){return false;}
+  },
+  expired(){
+    try{return localStorage.getItem('v2_lic')==='1'&&(+(localStorage.getItem('v2_licExp')||0))<=Date.now();}catch(e){return false;}
+  },
   gate(){
     if(this.ok())return;
+    if(document.getElementById('licGate'))return;
+    const wasExpired=this.expired();
     var g=document.createElement('div');g.id='licGate';
-    g.innerHTML='<div class="lic-box"><div style="font-size:40px;margin-bottom:8px">🔐</div>'+
-      '<div style="font-size:18px;font-weight:800;margin-bottom:6px">Freischaltung</div>'+
-      '<div style="font-size:13px;color:var(--text2);line-height:1.5;margin-bottom:16px">Gib deinen persönlichen Freischaltcode ein. Der Code ist an deinen Kauf gebunden.</div>'+
-      '<input class="lic-input" id="licIn" placeholder="XXXX-XXXX-XXXX" autocomplete="off" autocapitalize="characters">'+
+    g.innerHTML='<div class="lic-box"><div style="font-size:40px;margin-bottom:8px">'+(wasExpired?'⏰':'🔐')+'</div>'+
+      '<div style="font-size:18px;font-weight:800;margin-bottom:6px">'+(wasExpired?'Zugang abgelaufen':'Vollzugriff freischalten')+'</div>'+
+      '<div style="font-size:13px;color:var(--text2);line-height:1.5;margin-bottom:16px">'+(wasExpired?'Dein Jahreszugang ist abgelaufen. Hol dir ein weiteres Jahr, um alle Bereiche wieder zu nutzen.':'Dieser Bereich gehört zur Vollversion. Schalte alle Themen, die Prüfungssimulation und den unbegrenzten Rechentrainer für 1 Jahr frei.')+'</div>'+
+      '<a class="btn btn-primary" style="display:block;text-decoration:none;box-sizing:border-box" href="'+LICENSE_CONFIG.buyUrl+'" target="_blank" rel="noopener">🛒 1 Jahr freischalten — 20 €</a>'+
+      '<div style="font-size:11.5px;color:var(--text2);margin:14px 0 8px">Code schon erhalten? Hier eingeben:</div>'+
+      '<input class="lic-input" id="licIn" placeholder="XXXX-XXXX-XXXX" autocomplete="off" autocapitalize="characters" maxlength="14">'+
       '<div id="licErr" style="color:var(--red);font-size:12.5px;font-weight:700;min-height:18px;margin-top:8px"></div>'+
-      '<button class="btn btn-primary" style="margin-top:8px" onclick="LICENSE.tryCode()">Freischalten</button></div>';
+      '<button class="btn btn-secondary" style="margin-top:4px" id="licBtn" onclick="LICENSE.tryCode()">Freischalten</button>'+
+      '<button class="btn" style="margin-top:10px;background:none;color:var(--text2);font-weight:600" onclick="LICENSE.dismiss()">Erstmal weiter mit der Demo →</button></div>';
     document.body.appendChild(g);
     var inp=document.getElementById('licIn');
     if(inp&&inp.addEventListener)inp.addEventListener('keydown',function(e){if(e.key==='Enter')LICENSE.tryCode();});
   },
-  tryCode(){
-    var v=(document.getElementById('licIn').value||'').toUpperCase().replace(/[^A-Z0-9]/g,'');
-    var f=v.length===12?v.slice(0,4)+'-'+v.slice(4,8)+'-'+v.slice(8,12):v;
-    var h=sha256hex(f);
-    if(this.hashes.indexOf(h)>=0){
-      try{localStorage.setItem('v2_lic','1');}catch(e){}
-      var g=document.getElementById('licGate');if(g)g.remove();
-      GAME.toast('✅ Freigeschaltet — viel Erfolg!');
-    }else{
-      document.getElementById('licErr').textContent='Code ungültig. Bitte prüfe die Eingabe.';
+  dismiss(){var g=document.getElementById('licGate');if(g)g.remove();},
+  async tryCode(){
+    var inp=document.getElementById('licIn');
+    var v=(inp.value||'').toUpperCase().replace(/[^A-Z0-9]/g,'');
+    var errEl=document.getElementById('licErr');
+    var btn=document.getElementById('licBtn');
+    if(v.length!==12){errEl.textContent='Bitte den vollständigen 12-stelligen Code eingeben.';return;}
+    var formatted=v.slice(0,4)+'-'+v.slice(4,8)+'-'+v.slice(8,12);
+    errEl.textContent='';btn.disabled=true;btn.textContent='Wird geprüft…';
+    try{
+      const resp=await fetch(LICENSE_CONFIG.activateUrl,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({code:formatted})});
+      const data=await resp.json();
+      if(data.valid){
+        try{localStorage.setItem('v2_lic','1');localStorage.setItem('v2_licExp',String(data.expiresAt));}catch(e){}
+        var g=document.getElementById('licGate');if(g)g.remove();
+        GAME.toast('✅ Freigeschaltet — viel Erfolg!');
+        if(document.getElementById('homeScreen').classList.contains('active'))renderHome();
+      }else{
+        errEl.textContent=data.reason==='expired'?'Dieser Code ist bereits abgelaufen.':'Code ungültig. Bitte prüfe die Eingabe.';
+        btn.disabled=false;btn.textContent='Freischalten';
+      }
+    }catch(e){
+      errEl.textContent='Keine Internetverbindung. Die Aktivierung braucht einmalig WLAN/Mobilfunk.';
+      btn.disabled=false;btn.textContent='Erneut versuchen';
     }
   }
 };
@@ -2097,6 +2128,7 @@ const SITUATIONS={
 const EXAM2={
   area:null,items:[],idx:0,timeLeft:0,timer:null,answers:[],
   open(){
+    if(!LICENSE.ok()){LICENSE.gate();return;}
     document.querySelectorAll('.screen').forEach(function(s){s.classList.remove('active');});
     document.getElementById('exam2Screen').classList.add('active');
     window.scrollTo(0,0);
@@ -2578,7 +2610,7 @@ const GAME={
 
 GAME.init();
 init();
-LICENSE.gate();
+if(LICENSE.expired())LICENSE.gate();
 </script>
 </body>
 </html>
