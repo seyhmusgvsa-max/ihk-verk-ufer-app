@@ -1,0 +1,20 @@
+name = "verkaeufer-trainer-license"
+main = "src/worker.js"
+compatibility_date = "2024-11-01"
+
+# Created with: wrangler kv namespace create LICENSES
+# Then paste the returned id below.
+kv_namespaces = [
+  { binding = "LICENSES", id = "REPLACE_WITH_KV_NAMESPACE_ID" }
+]
+
+[vars]
+# How many days one purchase unlocks. Change and redeploy if you ever
+# want to sell a different duration.
+LICENSE_DAYS = "365"
+
+# Secrets (never put these here — set them with `wrangler secret put <NAME>`):
+#   STRIPE_SECRET_KEY      – your Stripe secret key (sk_live_... / sk_test_...)
+#   STRIPE_WEBHOOK_SECRET  – the signing secret of the webhook endpoint you
+#                            create in the Stripe dashboard for this worker's
+#                            /webhook URL (whsec_...)
