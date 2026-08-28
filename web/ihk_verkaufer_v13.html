@@ -493,6 +493,8 @@ const VERKAUF_TOPICS = [
       keys:['echter Einwand','wertintensiv','Absprache nötig','unechter Einwand','keine Entscheidung treffen','ablenken','Ausrede'] },
     { q:'Ein Kunde ist noch unentschlossen. Welche Serviceleistungen können Sie anbieten (kein Preisnachlass)? Nennen Sie 3.', need:2,
       keys:['reservieren','Umtausch','Geschenkverpackung','Gutschein','Lieferservice','zur Probe mitgeben'] },
+    { q:'Ein Kunde schaut sich unsicher um und sucht offenbar ein Produkt, greift aber nicht selbstständig zu. Nennen Sie 2 Fragetechniken zur Bedarfsermittlung und erläutern Sie deren Zweck.', need:2,
+      keys:['offene Frage','ausführlich antworten','viel erfahren','alternative Frage','Auswahl einschränken','zur Entscheidung führen','W-Frage'] },
   ]},
   { id:'sortiment_v', name:'Sortiment & Warenpräsentation', questions:[
     { q:'Beschreiben Sie den Unterschied zwischen einem breiten und einem tiefen Sortiment. Nennen Sie je ein Beispiel.', need:3,
@@ -502,7 +504,7 @@ const VERKAUF_TOPICS = [
     { q:'Ein neuer Markenartikel soll eingeführt werden. Formulieren Sie 3 Fragen, die bei der Planung der Werbeaktion berücksichtigt werden müssen.', need:2,
       keys:['Budget','Zielgruppe','Zeitraum','Werbeträger','Streugebiet','Botschaft','Werbemittel','wann','wer','wo'] },
     { q:'Schlagen Sie 3 Werbeträger vor und begründen Sie Ihre Vorschläge.', need:2,
-      keys:['Zeitung','Radio','Flyer','Internet','Prospekt','regional','günstig','Zielgruppe','erreicht','begründet'] },
+      keys:['Zeitung','Radio','Flyer','Internet','Prospekt','regional','günstig','Zielgruppe','erreicht','begründet','Social Media'] },
     { q:'Schlagen Sie 4 verkaufsfördernde Maßnahmen (Sales Promotion) für die Einführung eines neuen Markenartikels vor.', need:3,
       keys:['Kostprobe','Gewinnspiel','Gutschein','Sonderangebot','Vorführung','Werbegeschenk','Aktion','Dekoration','Verkostung'] },
     { q:'Begründen Sie, warum Markenartikel sowohl in verkaufsschwachen als auch in verkaufsstarken Zonen platziert werden sollen.', need:2,
@@ -536,7 +538,7 @@ const VERKAUF_TOPICS = [
     { q:'Nennen Sie die 4 Regalzonen von oben nach unten und beschreiben Sie kurz jede Zone.', need:3,
       keys:['Reckzone','Sichtzone','Greifzone','Bückzone','oben','Augenhöhe','Griffhöhe','unten','verkaufsstark','schwach'] },
     { q:'Was sind "Renner" und "Penner"? Welche Maßnahmen ergreifen Sie bei Pennern?', need:3,
-      keys:['Renner hoher Absatz','Penner niedrig','Sonderaktion','Preis reduzieren','umplatzieren','aussorieren','Sortiment','Personalrabatt'] },
+      keys:['Renner hoher Absatz','Penner niedrig','Sonderaktion','Preis reduzieren','umplatzieren','aussorieren','Sortiment','Personalrabatt','Rückgabe an Lieferanten','Zweitplatzierung'] },
     { q:'Beschreiben Sie 4 Möglichkeiten, wie Sie eine verkaufsschwache Zone aufwerten können.', need:3,
       keys:['Sonderangebot','Neuheiten','Beleuchtung','Dekoration','Impulsartikel','Suchartikel','Wegführung','Display'] },
     { q:'Warum sollten Suchartikel (z.B. Mehl, Zucker) in der Bückzone oder im hinteren Bereich platziert werden?', need:2,
@@ -726,6 +728,7 @@ const WAREN_TOPICS = [
     { type:'mc', q:'Was ist Schwund?', points:2, options:['Bestandsverluste z. B. durch Diebstahl, Bruch oder Verderb','Ein Rabatt','Eine Bestellmethode','Der Gewinn'], correct:0 },
     { type:'mc', q:'Warum sollte verderbliche Ware kühl und getrennt gelagert werden?', points:2, options:['Wegen Hygiene, Haltbarkeit und gesetzlicher Vorschriften (z. B. Kühlkette)','Nur wegen des Aussehens','Damit sie schwerer wird','Ohne Grund'], correct:0 },
     { type:'mc', q:'Warum ist eine übersichtliche Lagerorganisation wichtig?', points:2, options:['Waren können schneller gefunden und Bestände besser kontrolliert werden','Kunden müssen länger warten','Preise können automatisch erhöht werden','Mitarbeiter müssen keine Waren mehr prüfen'], correct:0 },
+    { type:'mc', q:'Welche Aussage zur Inventur ist richtig?', points:3, options:['Sie ist eine körperliche Bestandsaufnahme aller Vermögensgegenstände und Schulden','Sie darf nur genau am 31.12. stattfinden','Nur die Ware im Verkaufsraum wird gezählt, nicht die im Lager','Eine permanente Inventur ist in Deutschland gesetzlich nicht zulässig'], correct:0 },
   ]},
   { id:'verpackungfunktion_w', name:'Verpackungsfunktionen & Recht', questions:[
     { type:'mc', q:'Welche Funktionen hat eine Verpackung?', points:2, options:['Schutz, Transport, Information, Werbung, Verkaufsfunktion (SB)','Nur Dekoration','Nur Gewichtserhöhung','Keine Funktion'], correct:0 },
@@ -827,6 +830,8 @@ const WISO_TOPICS = [
     { type:'mc', q:'Ökonomische Ziele der Stadtmarkt GmbH?', points:2, options:['Gewinn maximieren, Kosten senken, Marktanteile steigern','Arbeitsplätze schaffen, Löhne erhöhen','Umwelt schützen, Recycling','Mitarbeiter schulen'], correct:0 },
     { type:'mc', q:'Stadtmarkt GmbH zahlt Urlaubsgeld und Sportzuschüsse. Welche Zielart?', points:2, options:['Soziale Ziele — Mitarbeiterzufriedenheit fördern','Ökonomische Ziele','Ökologische Ziele','Marketingziele'], correct:0 },
     { type:'mc', q:'Stadtmarkt GmbH stellt auf LED um, reduziert Plastik. Welche Zielart?', points:2, options:['Ökologische Ziele — Ressourcen schonen, umweltfreundlich wirtschaften','Ökonomische Ziele','Soziale Ziele','Marketingziele'], correct:0 },
+    { type:'mc', q:'Die Wirtschaft wächst stark, die Arbeitslosigkeit sinkt und die Konsumbereitschaft steigt. Ein Unternehmen investiert in eine neue Filiale. In welcher Konjunkturphase befindet sich die Wirtschaft?', points:3, options:['Expansion (Aufschwung)','Rezession','Depression','Stagnation'], correct:0 },
+    { type:'mc', q:'Was kennzeichnet die Konjunkturphase "Rezession"?', points:3, options:['Die Wirtschaftsleistung sinkt, die Arbeitslosigkeit steigt tendenziell','Die Wirtschaft wächst so stark wie möglich','Preise und Löhne bleiben dauerhaft unverändert','Unternehmen investieren verstärkt in neue Filialen'], correct:0 },
   ]},
   { id:'einzelhandel_w', name:'Funktionen des Einzelhandels', questions:[
     { type:'mc', q:'Bauer erntet Erdbeeren im Juni. Stadtmarkt lagert und verkauft sie über Wochen. Welche Funktion?', points:2, options:['Zeitüberbrückungsfunktion — Zeit zwischen Produktion und Verbrauch überbrücken','Raumüberbrückung','Mengenfunktion','Beratung'], correct:0 },
@@ -943,6 +948,12 @@ const WISO_TOPICS = [
     { type:'mc', q:'Wann greift die gesetzliche Unfallversicherung?', points:2, options:['Bei Arbeitsunfällen, Wegeunfällen und Berufskrankheiten','Nur bei Unfällen im Urlaub','Nur bei Sportunfällen','Bei jedem Unfall zu Hause'], correct:0 },
     { type:'mc', q:'Wozu dient die Arbeitslosenversicherung?', points:2, options:['Sie zahlt u. a. Arbeitslosengeld und fördert Weiterbildung','Sie zahlt die Miete für alle','Sie ersetzt das Gehalt komplett und unbegrenzt','Sie versichert nur Selbstständige'], correct:0 },
     { type:'mc', q:'Vom Bruttogehalt eines Azubi werden abgezogen …', points:2, options:['Lohnsteuer (je nach Höhe) und Sozialversicherungsbeiträge','Nur die Kontoführungsgebühr','Gar nichts','Nur die Kirchensteuer'], correct:0 },
+    { type:'mc', q:'Welche Versicherung ist für Arbeitnehmer im Einzelhandel gesetzlich Pflicht?', points:3, options:['Die Sozialversicherung (Kranken-, Renten-, Arbeitslosen- und Pflegeversicherung)','Die private Unfallversicherung','Die Rechtsschutzversicherung','Die Betriebshaftpflichtversicherung des Arbeitgebers'], correct:0 },
+  ]},
+  { id:'betriebsrat_ws', name:'Betriebsrat & Mitbestimmung', questions:[
+    { type:'mc', q:'Ab wie vielen wahlberechtigten Arbeitnehmern kann laut Betriebsverfassungsgesetz (BetrVG) ein Betriebsrat gegründet werden?', points:3, options:['Ab 5 Arbeitnehmern','Ab 10 Arbeitnehmern','Ab 20 Arbeitnehmern','Ab 50 Arbeitnehmern'], correct:0 },
+    { type:'mc', q:'Welches Recht hat der Betriebsrat bei personellen Maßnahmen wie Einstellung, Versetzung oder Kündigung?', points:2, options:['Ein Mitbestimmungsrecht','Kein Recht — reine Arbeitgebersache','Nur ein unverbindliches Vorschlagsrecht','Ein Vetorecht nur gegenüber der Geschäftsführung'], correct:0 },
+    { type:'mc', q:'Welche Pflicht hat der Arbeitgeber gegenüber dem Betriebsrat?', points:2, options:['Ihn rechtzeitig und umfassend zu informieren sowie Mitglieder für ihre Betriebsratsarbeit freizustellen','Keine — der Betriebsrat muss sich selbst informieren','Nur einmal jährlich schriftlich zu berichten','Nur bei Kündigungen zu informieren'], correct:0 },
   ]},
   { id:'ausbildung_ws', name:'Rechte & Pflichten in der Ausbildung', questions:[
     { type:'mc', q:'Welche Pflicht hat der Azubi in Bezug auf die Berufsschule?', points:2, options:['Teilnahmepflicht — der Betrieb muss dafür freistellen','Berufsschule ist freiwillig','Nur bei schlechten Noten Pflicht','Nur im ersten Lehrjahr Pflicht'], correct:0 },
@@ -1871,7 +1882,7 @@ function filterGlossar(){renderGlossar(document.getElementById('gSearch').value.
 /* ═══════════ RECHENTRAINER (unbegrenzte Aufgaben) ═══════════ */
 function r2(n){return Math.round(n*100)/100;}
 function eur(n){return r2(n).toFixed(2).replace('.',',')+' €';}
-function fmtAns(n,unit){if(unit==='min')return r2(n)+' min';if(unit==='h')return r2(n)+' Stunden';if(unit==='x')return r2(n)+'-mal';if(unit==='tage')return r2(n)+' Tage';if(unit==='stk')return r2(n)+' Stück';return eur(n);}
+function fmtAns(n,unit){if(unit==='min')return r2(n)+' min';if(unit==='h')return r2(n)+' Stunden';if(unit==='x')return r2(n)+'-mal';if(unit==='tage')return r2(n)+' Tage';if(unit==='stk')return r2(n)+' Stück';if(unit==='pct')return r2(n).toFixed(2).replace('.',',')+' %';return eur(n);}
 function ri(min,max,step){step=step||1;const k=Math.floor(Math.random()*((max-min)/step+1));return min+k*step;}
 function pick(a){return a[Math.floor(Math.random()*a.length)];}
 
@@ -1999,6 +2010,25 @@ const CALC={
         steps:['Verkaufspreis brutto '+eur(vkbrutto)+' : 1,19 = <b>Verkaufspreis netto '+eur(vknetto)+'</b>',
                'Verkaufspreis brutto '+eur(vkbrutto)+' − Verkaufspreis netto '+eur(vknetto)+' = <b>Mehrwertsteuer '+eur(mwst)+'</b>',
                'Verkaufspreis netto '+eur(vknetto)+' − Einkaufspreis '+eur(ek)+' = <b>Aufschlag '+eur(aufschlag)+'</b>']};
+    }},
+    {id:'wareneinsatz',name:'Wareneinsatz & Rohertrag',gen(){
+      const ab=ri(20,80,5)*1000,zg=ri(100,250,10)*1000,eb=ri(15,70,5)*1000;
+      const we=ab+zg-eb;
+      const marge=pick([1.4,1.5,1.6,1.7,1.8]);
+      const ums=Math.round(we*marge/1000)*1000;
+      const weq=r2(we/ums*100),rohertrag=ums-we,rem=r2(rohertrag/ums*100);
+      const ask=pick([
+        {t:'Wie hoch ist der Wareneinsatz?',a:we,unit:'eur'},
+        {t:'Wie hoch ist die Wareneinsatzquote (in %)?',a:weq,unit:'pct'},
+        {t:'Wie hoch ist die Rohertragsmarge (in %)?',a:rem,unit:'pct'}
+      ]);
+      return {unit:ask.unit==='pct'?'pct':undefined,
+        given:['Jahresanfangsbestand: <b>'+eur(ab)+'</b>','Lagerzugänge (Einstandspreis): <b>'+eur(zg)+'</b>','Jahresendbestand: <b>'+eur(eb)+'</b>','Umsatz (Verkaufspreis): <b>'+eur(ums)+'</b>'],
+        ask:ask.t,answer:ask.a,
+        steps:['Wareneinsatz = Anfangsbestand + Zugänge − Endbestand = '+eur(ab)+' + '+eur(zg)+' − '+eur(eb)+' = <b>'+eur(we)+'</b>',
+               'Wareneinsatzquote = Wareneinsatz : Umsatz × 100 = '+eur(we)+' : '+eur(ums)+' × 100 = <b>'+weq+' %</b>',
+               'Rohertrag = Umsatz − Wareneinsatz = '+eur(ums)+' − '+eur(we)+' = <b>'+eur(rohertrag)+'</b>',
+               'Rohertragsmarge = Rohertrag : Umsatz × 100 = '+eur(rohertrag)+' : '+eur(ums)+' × 100 = <b>'+rem+' %</b>']};
     }},
   ],
   filter:'all',cur:null,curType:null,answered:false,
