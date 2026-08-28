@@ -449,6 +449,8 @@ const VERKAUF_TOPICS = [
       keys:['nein','kein Anspruch','kein Mangel','nur Kulanz','Nichtgefallen','freiwillig'] },
     { q:'Nennen Sie die 3 Phasen des Reklamationsgesprächs in der richtigen Reihenfolge.', need:2,
       keys:['zuhören','prüfen','Lösung','verstehen','Analyse','Angebot','aufnehmen'] },
+    { q:'Ein Kunde musste 20 Minuten auf eine Beratung warten und ist verärgert. Nennen Sie 3 professionelle Schritte im Umgang mit dieser Situation.', need:2,
+      keys:['entschuldigen','Verständnis zeigen','Wartezeit erklären','ruhig bleiben','zuhören','Lösung anbieten','freundlich bleiben','Priorität geben','sofort kümmern'] },
     { q:'Was bedeutet "Umkehr der Beweislast" und in welchem Zeitraum gilt sie?', need:2,
       keys:['12 Monate','erste Jahr','Verkäufer beweist','kein Mangel','Beweislast','Käufer'] },
   ]},
@@ -585,6 +587,9 @@ const WAREN_TOPICS = [
     { type:'mc', q:'225,00 € mit 75% — wie viel sind das?', points:2, options:['168,75 €','150,00 €','175,00 €','200,00 €'], correct:0 },
     { type:'mc', q:'Wie lautet die Formel für den Prozentwert?', points:2, options:['Grundwert : 100 × Prozentsatz','Grundwert × 100 : Prozentsatz','Grundwert + Prozentsatz','Grundwert − Prozentsatz'], correct:0 },
     { type:'mc', q:'Was ist der Selbstkostenpreis?', points:2, options:['Alle Kosten vor dem Gewinnaufschlag','Der Verkaufspreis','Der Rabattpreis','Der Listenpreis'], correct:0 },
+    { type:'mc', q:'Ein Artikel kostet 80 €. Es gibt 15 % Rabatt. Wie hoch ist der neue Preis?', points:2, options:['68,00 €','65,00 €','72,00 €','75,00 €'], correct:0 },
+    { type:'mc', q:'12 Produkte zu 10 €, 8 Produkte zu 15 € und 5 Produkte zu 20 € werden verkauft. Wie hoch ist der Umsatz?', points:3, options:['340,00 €','280,00 €','320,00 €','350,00 €'], correct:0 },
+    { type:'mc', q:'Ein Produkt kostet 120 €. Es wird um 25 % reduziert. Wie hoch ist der neue Preis?', points:2, options:['90,00 €','80,00 €','95,00 €','100,00 €'], correct:0 },
   ]},
   { id:'lager', name:'Lager & Warenfluss', questions:[
     { type:'mc', q:'Was bedeutet FIFO?', points:2, options:['Ältere Ware zuerst verkaufen','Neue Ware zuerst','Teure Ware zuerst','Billige zuerst'], correct:0 },
@@ -700,6 +705,7 @@ const WAREN_TOPICS = [
     { type:'mc', q:'Wie lassen sich Lagerkosten senken?', points:2, options:['Bestände optimieren, Umschlag erhöhen, Penner auslisten','Mehr bestellen als nötig','Inventur abschaffen','Preise erhöhen'], correct:0 },
     { type:'mc', q:'Was ist Schwund?', points:2, options:['Bestandsverluste z. B. durch Diebstahl, Bruch oder Verderb','Ein Rabatt','Eine Bestellmethode','Der Gewinn'], correct:0 },
     { type:'mc', q:'Warum sollte verderbliche Ware kühl und getrennt gelagert werden?', points:2, options:['Wegen Hygiene, Haltbarkeit und gesetzlicher Vorschriften (z. B. Kühlkette)','Nur wegen des Aussehens','Damit sie schwerer wird','Ohne Grund'], correct:0 },
+    { type:'mc', q:'Warum ist eine übersichtliche Lagerorganisation wichtig?', points:2, options:['Waren können schneller gefunden und Bestände besser kontrolliert werden','Kunden müssen länger warten','Preise können automatisch erhöht werden','Mitarbeiter müssen keine Waren mehr prüfen'], correct:0 },
   ]},
   { id:'verpackungfunktion_w', name:'Verpackungsfunktionen & Recht', questions:[
     { type:'mc', q:'Welche Funktionen hat eine Verpackung?', points:2, options:['Schutz, Transport, Information, Werbung, Verkaufsfunktion (SB)','Nur Dekoration','Nur Gewichtserhöhung','Keine Funktion'], correct:0 },
@@ -1958,6 +1964,21 @@ const CALC={
           'Erste Pause spätestens nach 4,5 h, also um <b>'+hm(firstPause)+' Uhr</b>; Schichtende (mit Pause) um <b>'+hm(endTot)+' Uhr</b>.',
           'Ruhezeit bis zum nächsten Tag: mindestens <b>12 Stunden</b> (§ 13 JArbSchG).'
         ]};
+    }},
+    {id:'mwstrueck',name:'MwSt-Rückrechnung',gen(){
+      const ek=ri(20,150,5),markup=pick([30,40,50,60,75,100]);
+      const vknetto=r2(ek*(1+markup/100)),vkbrutto=r2(vknetto*1.19);
+      const mwst=r2(vkbrutto-vknetto),aufschlag=r2(vknetto-ek);
+      const ask=pick([
+        {t:'Wie hoch ist der Verkaufspreis netto?',a:vknetto},
+        {t:'Wie hoch ist die Mehrwertsteuer?',a:mwst},
+        {t:'Wie hoch ist der absolute Aufschlag auf den Einkaufspreis?',a:aufschlag}
+      ]);
+      return {given:['Einkaufspreis (netto): <b>'+eur(ek)+'</b>','Verkaufspreis (brutto): <b>'+eur(vkbrutto)+'</b>','Mehrwertsteuersatz: <b>19 %</b>'],
+        ask:ask.t,answer:ask.a,
+        steps:['Verkaufspreis brutto '+eur(vkbrutto)+' : 1,19 = <b>Verkaufspreis netto '+eur(vknetto)+'</b>',
+               'Verkaufspreis brutto '+eur(vkbrutto)+' − Verkaufspreis netto '+eur(vknetto)+' = <b>Mehrwertsteuer '+eur(mwst)+'</b>',
+               'Verkaufspreis netto '+eur(vknetto)+' − Einkaufspreis '+eur(ek)+' = <b>Aufschlag '+eur(aufschlag)+'</b>']};
     }},
   ],
   filter:'all',cur:null,curType:null,answered:false,
